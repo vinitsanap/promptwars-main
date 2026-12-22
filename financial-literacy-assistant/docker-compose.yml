@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  server:
+    build:
+      context: ./server
+    ports:
+      - "5000:5000"
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/financial_assistant
+      - JWT_SECRET=supersecretjwtkey
+      - OPENAI_API_KEY=your_openai_api_key_here
+      - PORT=5000
+    depends_on:
+      - mongo
+    networks:
+      - finlit-network
+
+  client:
+    build:
+      context: ./client
+    ports:
+      - "3000:80"
+    depends_on:
+      - server
+    networks:
+      - finlit-network
+
+  mongo:
+    image: mongo:latest
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - finlit-network
+
+networks:
+  finlit-network:
+    driver: bridge
+
+volumes:
+  mongo-data:
